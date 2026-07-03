@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
+import { Reveal } from "@/components/reveal";
 import { SiteShell } from "@/components/site-shell";
+import { getContent } from "@/lib/store";
 
-export const metadata = { title: "Testimonials" };
+export const dynamic = "force-dynamic";
+export async function generateMetadata(): Promise<Metadata> { const content = await getContent(); const seo = content.seo.pages.testimonials; return { title: seo.title, description: seo.description, keywords: seo.keywords, openGraph: seo.ogImage ? { images: [seo.ogImage] } : undefined }; }
 
-export default function TestimonialsPage() {
-  return <SiteShell><section className="section page-hero"><p className="eyebrow">Testimonials</p><h1>Trusted partnerships start with good work.</h1><p className="lead">Approved client feedback will appear here as the Code Vibe Studios portfolio grows.</p><div className="testimonial-grid">{[1, 2, 3].map((item) => <article className="card testimonial-placeholder" key={item}><p className="eyebrow">Client testimonial</p><blockquote>“Approved client feedback will appear here.”</blockquote><footer>Client name · Company</footer></article>)}</div><p className="small-note">Testimonials are managed from the owner dashboard and remain hidden until they are approved.</p></section></SiteShell>;
+export default async function TestimonialsPage() {
+  const content = await getContent();
+  const { testimonials, pages } = content;
+  const published = testimonials.filter((item) => item.active);
+  return <SiteShell><section className="section page-hero"><p className="eyebrow">{pages.testimonials.eyebrow}</p><h1>{pages.testimonials.title}</h1><p className="lead">{pages.testimonials.description}</p>{published.length ? <Reveal><div className="testimonial-grid">{published.map((item) => <article className="card testimonial-placeholder" key={item.id}>{item.avatar && <img className="testimonial-avatar" src={item.avatar} alt={`${item.name} avatar`} />}<p className="eyebrow">Client testimonial</p><blockquote>“{item.quote}”</blockquote><footer>{item.name}{item.role ? ` · ${item.role}` : ""}{item.company ? `, ${item.company}` : ""}</footer></article>)}</div></Reveal> : <div className="empty-state"><p>{pages.testimonials.emptyMessage}</p></div>}</section></SiteShell>;
 }
