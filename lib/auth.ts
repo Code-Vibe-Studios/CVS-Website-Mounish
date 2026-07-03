@@ -23,20 +23,14 @@ export function isOwnerSession(value?: string) {
   if (role !== "owner" || !expiresAtText || !signature) return false;
   const payload = `${role}.${expiresAtText}`;
   const expected = sign(payload);
-  const validSignature = crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expected));
-  return validSignature && Number(expiresAtText) > Math.floor(Date.now() / 1000);
+  const receivedBuffer = Buffer.from(signature);
+  const expectedBuffer = Buffer.from(expected);
+  if (receivedBuffer.length !== expectedBuffer.length) return false;
+  return crypto.timingSafeEqual(receivedBuffer, expectedBuffer) && Number(expiresAtText) > Math.floor(Date.now() / 1000);
 }
 
 export function ownerCookie(value: string) {
-  return {
-    name: COOKIE_NAME,
-    value,
-    httpOnly: true,
-    sameSite: "lax" as const,
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: SESSION_TTL_SECONDS,
-  };
+  return { name: COOKIE_NAME, value, httpOnly: true, sameSite: "lax" as const, secure: process.env.NODE_ENV === "production", path: "/", maxAge: SESSION_TTL_SECONDS };
 }
 
 export const ownerCookieName = COOKIE_NAME;
