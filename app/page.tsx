@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ProjectForm } from "@/components/project-form";
+import { ProductHeroVisual } from "@/components/product-hero";
 import { Reveal } from "@/components/reveal";
 import { SiteShell } from "@/components/site-shell";
 import { getContent } from "@/lib/store";
@@ -23,7 +24,7 @@ export default async function HomePage() {
   const projectUrl = featured ? safeExternalUrl(featured.externalUrl) : "";
 
   return <SiteShell>
-    <section className="hero section"><div className="hero__copy"><p className="eyebrow">{home.hero.eyebrow}</p><h1>{home.hero.headline}</h1><p className="lead">{home.hero.description}</p><div className="hero__actions"><a className="button" href={whatsapp} target="_blank" rel="noreferrer">{home.hero.primaryCtaLabel}</a><a className="button button--ghost" href="#start-project">{home.hero.secondaryCtaLabel}</a></div></div><div className="hero__art"><div className="signal-art" aria-label="Abstract technology artwork"><span /><i /><b /><em /><strong /><small /></div></div></section>
+    <section className="hero section"><div className="hero__copy"><p className="eyebrow">{home.hero.eyebrow}</p><h1>{home.hero.headline}</h1><p className="lead">{home.hero.description}</p><div className="hero__actions"><a className="button" href={whatsapp} target="_blank" rel="noreferrer">{home.hero.primaryCtaLabel}</a><a className="button button--ghost" href="#start-project">{home.hero.secondaryCtaLabel}</a></div></div><div className="hero__art"><ProductHeroVisual /></div></section>
     {featured && <Reveal direction="left"><section className="featured-strip section section--slim"><div><p className="eyebrow">{home.featuredStrip.eyebrow}</p><h2>{home.featuredStrip.title}</h2></div><p>{home.featuredStrip.copy}</p><a href="#case-study">{home.featuredStrip.linkLabel}</a></section></Reveal>}
     <Reveal><section className="section" id="services"><p className="eyebrow">{home.services.eyebrow}</p><h2>{home.services.title}</h2><p className="section-copy">{home.services.description}</p><div className="service-grid">{services.map((service, index) => <article className="card service-card" key={service.id}><span className="card-number">{String(index + 1).padStart(2, "0")}</span><h3>{service.title}</h3><p>{service.copy}</p><a href="#start-project">{service.ctaLabel}</a></article>)}</div></section></Reveal>
     <Reveal><section className="section section--tint"><div className="two-column"><div><p className="eyebrow">{home.why.eyebrow}</p><h2>{home.why.title}</h2><p className="section-copy">{home.why.description}</p></div><div className="value-grid">{differentiators.map((item) => <article className="card value-card" key={item.id}><h3>{item.title}</h3><p>{item.copy}</p></article>)}</div></div></section></Reveal>
