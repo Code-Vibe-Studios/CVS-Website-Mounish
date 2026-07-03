@@ -14,6 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
     keywords: seo.keywords,
     metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://codevibestudios.com"),
     openGraph: seo.ogImage ? { images: [seo.ogImage] } : undefined,
+    icons: { icon: "/icon", shortcut: "/icon", apple: "/icon" },
   };
 }
 
