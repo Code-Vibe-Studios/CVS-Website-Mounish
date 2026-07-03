@@ -1,8 +1,14 @@
+import type { Metadata } from "next";
+import { Reveal } from "@/components/reveal";
 import { SiteShell } from "@/components/site-shell";
-import { site } from "@/lib/site";
+import { getContent } from "@/lib/store";
 
-export const metadata = { title: "Careers" };
+export const dynamic = "force-dynamic";
+export async function generateMetadata(): Promise<Metadata> { const content = await getContent(); const seo = content.seo.pages.careers; return { title: seo.title, description: seo.description, keywords: seo.keywords, openGraph: seo.ogImage ? { images: [seo.ogImage] } : undefined }; }
 
-export default function CareersPage() {
-  return <SiteShell><section className="section page-hero"><p className="eyebrow">Careers</p><div className="two-column"><div><h1>Build work that matters.</h1></div><p className="lead">We are building a studio for people who care about craft, ownership, and long-term client impact.</p></div><div className="job-card"><div><h2>Future opening — Software Engineer</h2><p>Hyderabad / Remote · Full time</p><small>Role details and eligibility are managed from the owner dashboard.</small></div><a className="button button--ghost" href={`mailto:${site.email}?subject=Career application`}>Apply by email</a></div><p className="small-note">To apply, send your resume to {site.email}. No suitable opening today? Keep an eye on this page as the studio grows.</p></section></SiteShell>;
+export default async function CareersPage() {
+  const content = await getContent();
+  const { jobs, pages, settings } = content;
+  const openings = jobs.filter((job) => job.active);
+  return <SiteShell><section className="section page-hero"><p className="eyebrow">{pages.careers.eyebrow}</p><div className="two-column"><div><h1>{pages.careers.title}</h1></div><p className="lead">{pages.careers.description}</p></div>{openings.length ? <Reveal><div className="job-list">{openings.map((job) => <article className="job-card" key={job.id}><div><h2>{job.title}</h2><p>{job.location} · {job.employmentType}</p><small>{job.summary}</small></div><a className="button button--ghost" href={`mailto:${job.applyEmail || settings.email}?subject=${encodeURIComponent(`Application — ${job.title}`)}`}>Apply by email</a></article>)}</div></Reveal> : <div className="empty-state"><p>{pages.careers.emptyMessage}</p><a href={`mailto:${settings.email}?subject=Career application`}>Send a general application to {settings.email}</a></div>}</section></SiteShell>;
 }
